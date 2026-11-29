@@ -1,22 +1,46 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Aboba_Illustrator.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:models="using:Aboba_Illustrator.Models"
+        xmlns:conv="using:Aboba_Illustrator.Converters"
         x:Class="Aboba_Illustrator.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="Aboba_Illustrator">
+        Title="Aboba Illustrator">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <!-- TODO (дизайн): панель инструментов, палитра, свойства -->
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Shapes}">
 
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas Width="{Binding Document.Width}"
+                            Height="{Binding Document.Height}"
+                            Background="White" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.Styles>
+                <Style Selector="ContentPresenter" x:DataType="models:Shape">
+                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                </Style>
+            </ItemsControl.Styles>
+
+            <ItemsControl.DataTemplates>
+                <DataTemplate DataType="models:RectangleShape">
+                    <Rectangle Width="{Binding Width}" Height="{Binding Height}"
+                               Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                               Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                               StrokeThickness="{Binding StrokeThickness}" />
+                </DataTemplate>
+
+                <!-- TODO: DataTemplate для EllipseShape (Ellipse), LineShape (Line), PolygonShape (Polygon) -->
+            </ItemsControl.DataTemplates>
+
+        </ItemsControl>
+    </ScrollViewer>
 </Window>

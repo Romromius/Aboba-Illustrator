@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace VectorEditor.Models;
+namespace Aboba_Illustrator.Models;
 
 public class Document
 {

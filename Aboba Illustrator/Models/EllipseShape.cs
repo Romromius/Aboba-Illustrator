@@ -1,6 +1,6 @@
 using System;
 
-namespace VectorEditor.Models;
+namespace Aboba_Illustrator.Models;
 
 // TODO: реализовать по аналогии с RectangleShape
 // HitTest: ((px-cx)/rx)^2 + ((py-cy)/ry)^2 <= 1

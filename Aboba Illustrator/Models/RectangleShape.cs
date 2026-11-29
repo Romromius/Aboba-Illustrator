@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace VectorEditor.Models;
+namespace Aboba_Illustrator.Models;
 
 public class RectangleShape : Shape
 {

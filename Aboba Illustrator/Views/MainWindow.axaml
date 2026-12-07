@@ -11,36 +11,63 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <!-- TODO (дизайн): панель инструментов, палитра, свойства -->
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <ItemsControl ItemsSource="{Binding Shapes}">
+    <DockPanel>
 
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas Width="{Binding Document.Width}"
-                            Height="{Binding Document.Height}"
-                            Background="White" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
+        <!-- TODO (дизайн): нормальная панель инструментов, палитра, иконки -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="6">
+            <Button Content="Выбор"
+                    Command="{Binding SelectToolCommand}"
+                    CommandParameter="{x:Static models:ToolType.Select}" />
+            <Button Content="Прямоугольник"
+                    Command="{Binding SelectToolCommand}"
+                    CommandParameter="{x:Static models:ToolType.Rectangle}" />
+            <!-- TODO: кнопки Эллипс / Линия / Многоугольник -->
 
-            <ItemsControl.Styles>
-                <Style Selector="ContentPresenter" x:DataType="models:Shape">
-                    <Setter Property="Canvas.Left" Value="{Binding X}" />
-                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                </Style>
-            </ItemsControl.Styles>
+            <TextBlock Text="Заливка:" VerticalAlignment="Center" />
+            <TextBox Width="90" Text="{Binding FillColor}" />
+            <TextBlock Text="Обводка:" VerticalAlignment="Center" />
+            <TextBox Width="90" Text="{Binding StrokeColor}" />
 
-            <ItemsControl.DataTemplates>
-                <DataTemplate DataType="models:RectangleShape">
-                    <Rectangle Width="{Binding Width}" Height="{Binding Height}"
-                               Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
-                               Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
-                               StrokeThickness="{Binding StrokeThickness}" />
-                </DataTemplate>
+            <TextBlock Text="{Binding CurrentTool, StringFormat='Инструмент: {0}'}"
+                       VerticalAlignment="Center" />
+        </StackPanel>
 
-                <!-- TODO: DataTemplate для EllipseShape (Ellipse), LineShape (Line), PolygonShape (Polygon) -->
-            </ItemsControl.DataTemplates>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <Border x:Name="DrawingSurface"
+                    Background="Transparent"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    PointerPressed="Surface_PointerPressed"
+                    PointerMoved="Surface_PointerMoved"
+                    PointerReleased="Surface_PointerReleased">
 
-        </ItemsControl>
-    </ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Shapes}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas Width="{Binding Document.Width}"
+                                    Height="{Binding Document.Height}"
+                                    Background="White" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter" x:DataType="models:Shape">
+                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                        </Style>
+                    </ItemsControl.Styles>
+
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate DataType="models:RectangleShape">
+                            <Rectangle Width="{Binding Width}" Height="{Binding Height}"
+                                       Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                       Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                       StrokeThickness="{Binding StrokeThickness}" />
+                        </DataTemplate>
+                        <!-- TODO: DataTemplate для Ellipse / Line / Polygon -->
+                    </ItemsControl.DataTemplates>
+                </ItemsControl>
+            </Border>
+        </ScrollViewer>
+
+    </DockPanel>
 </Window>

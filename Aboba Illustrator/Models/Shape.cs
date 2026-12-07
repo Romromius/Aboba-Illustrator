@@ -1,30 +1,26 @@
 using System;
 using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Aboba_Illustrator.Models;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(RectangleShape), "rectangle")]
-// TODO: зарегистрировать EllipseShape, LineShape, PolygonShape
-public abstract class Shape
+public abstract partial class Shape : ObservableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string Fill { get; set; } = "#FFFFFF";
-    public string Stroke { get; set; } = "#000000";
-    public double StrokeThickness { get; set; } = 1;
+    [ObservableProperty] private string _fill = "#FFFFFF";
+    [ObservableProperty] private string _stroke = "#000000";
+    [ObservableProperty] private double _strokeThickness = 1;
 
-    // Ограничивающий прямоугольник: на нём строятся выделение, перемещение и ресайз
-    public abstract double X { get; set; }
-    public abstract double Y { get; set; }
-    public abstract double Width { get; set; }
-    public abstract double Height { get; set; }
+    [ObservableProperty] private double _x;
+    [ObservableProperty] private double _y;
+    [ObservableProperty] private double _width;
+    [ObservableProperty] private double _height;
 
     public abstract bool HitTest(double px, double py);
-
     public abstract Shape Clone();
-
-    // Нужен для SVG-экспорта
     public abstract string ToSvg();
 
     public void Move(double dx, double dy)

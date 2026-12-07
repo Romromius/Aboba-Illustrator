@@ -20,6 +20,7 @@ public partial class MainWindow : Window
 
         var p = e.GetPosition(surface);
         vm.BeginDraw(p.X, p.Y);
+        // vm.Shapes.CollectionChanged
         e.Pointer.Capture(surface); // чтобы не потерять мышь, если вышли за холст
     }
 
@@ -33,9 +34,13 @@ public partial class MainWindow : Window
 
     private void Surface_PointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        System.Diagnostics.Debug.WriteLine("released");
         if (DataContext is not MainViewModel vm) return;
 
         vm.EndDraw();
         e.Pointer.Capture(null);
     }
+    
+    
+    
 }

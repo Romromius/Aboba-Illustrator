@@ -4,10 +4,6 @@ namespace Aboba_Illustrator.Models;
 
 public class RectangleShape : Shape
 {
-    public override double X { get; set; }
-    public override double Y { get; set; }
-    public override double Width { get; set; }
-    public override double Height { get; set; }
 
     public override bool HitTest(double px, double py) =>
         px >= X && px <= X + Width && py >= Y && py <= Y + Height;

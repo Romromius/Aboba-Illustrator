@@ -31,7 +31,7 @@ public partial class MainWindow : Window
         if (DataContext is not MainViewModel vm || sender is not InputElement surface) return;
 
         var p = e.GetPosition(surface);
-        vm.UpdateDraw(p.X, p.Y);
+        vm.OnMoved(p.X, p.Y);
     }
 
     private void Surface_PointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -39,7 +39,7 @@ public partial class MainWindow : Window
         System.Diagnostics.Debug.WriteLine("released");
         if (DataContext is not MainViewModel vm) return;
 
-        vm.EndDraw();
+        vm.OnReleased();
         e.Pointer.Capture(null);
     }
     

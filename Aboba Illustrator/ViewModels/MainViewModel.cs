@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,13 +27,53 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void SelectTool(ToolType tool) => CurrentTool = tool;
     
+    [RelayCommand]
+    private void DeleteSelected()
+    {
+        if (SelectedShape is null) return;
+
+        // TODO (feature/undo): сохранить состояние в историю ДО удаления
+        Shapes.Remove(SelectedShape);
+        SelectedShape = null;   // заодно уберёт рамку выделения и ручки
+        _dragMode = DragMode.None;
+    }
+
+    [Flags] private enum Sides { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
+    private enum DragMode { None, Move, Resize }
+
+    private const double HandleSize = 8;
+
+    [ObservableProperty] private Handle[] _handles = [];
+
+    private DragMode _dragMode;
+    private Sides _resizeSides;
+    private Point _dragStart;     // где нажали (для ресайза) / где был курсор в прошлый раз (для перемещения)
+    private Rect _origBounds;     // рамка фигуры в момент нажатия
+    
     public void OnPressed(double x, double y)
     {
         switch (CurrentTool)
         {
             case ToolType.Select:
+                // Сначала проверяем ручки у уже выделенной фигуры
+                if (SelectedShape is not null && HitHandle(SelectedShape, x, y) is { } sides)
+                {
+                    _dragMode = DragMode.Resize;
+                    _resizeSides = sides;
+                    _dragStart = new Point(x, y);
+                    _origBounds = new Rect(SelectedShape.X, SelectedShape.Y,
+                        SelectedShape.Width, SelectedShape.Height);
+                    return;
+                }
+
                 SelectAt(x, y);
+                if (SelectedShape is not null)
+                {
+                    _dragMode = DragMode.Move;
+                    _dragStart = new Point(x, y);
+                }
                 break;
+
             case ToolType.Rectangle:
                 BeginDraw(x, y);
                 break;
@@ -95,4 +137,81 @@ public partial class MainViewModel : ViewModelBase
         // TODO: ToolType.Polygon => new PolygonShape(), (рисуется кликами по вершинам)
         _ => null
     };
+        public void OnMoved(double x, double y)
+    {
+        switch (_dragMode)
+        {
+            case DragMode.Move when SelectedShape is not null:
+                SelectedShape.Move(x - _dragStart.X, y - _dragStart.Y);
+                _dragStart = new Point(x, y);   // двигаем приращениями
+                RefreshHandles();
+                break;
+
+            case DragMode.Resize when SelectedShape is not null:
+                Resize(SelectedShape, x, y);
+                RefreshHandles();
+                break;
+
+            default:
+                UpdateDraw(x, y);   // обычное рисование
+                break;
+        }
+    }
+
+    public void OnReleased()
+    {
+        if (_dragMode != DragMode.None)
+        {
+            _dragMode = DragMode.None;
+            // TODO (feature/undo): сохранить состояние в историю
+        }
+        else EndDraw();
+    }
+
+    private void Resize(Shape shape, double x, double y)
+    {
+        double dx = x - _dragStart.X, dy = y - _dragStart.Y;
+        double l = _origBounds.X, t = _origBounds.Y, r = _origBounds.Right, b = _origBounds.Bottom;
+
+        // Двигаем только те стороны, за которые тянем
+        if (_resizeSides.HasFlag(Sides.Left))   l += dx;
+        if (_resizeSides.HasFlag(Sides.Right))  r += dx;
+        if (_resizeSides.HasFlag(Sides.Top))    t += dy;
+        if (_resizeSides.HasFlag(Sides.Bottom)) b += dy;
+
+        // min/abs позволяют перетянуть через противоположный край (фигура «переворачивается»)
+        shape.SetBounds(Math.Min(l, r), Math.Min(t, b), Math.Abs(r - l), Math.Abs(b - t));
+    }
+
+    private static IEnumerable<(Sides sides, double cx, double cy)> HandlePositions(Shape s)
+    {
+        double l = s.X, t = s.Y, r = s.X + s.Width, b = s.Y + s.Height;
+        double mx = l + s.Width / 2, my = t + s.Height / 2;
+        yield return (Sides.Left | Sides.Top,     l,  t);
+        yield return (Sides.Top,                  mx, t);
+        yield return (Sides.Right | Sides.Top,    r,  t);
+        yield return (Sides.Right,                r,  my);
+        yield return (Sides.Right | Sides.Bottom, r,  b);
+        yield return (Sides.Bottom,               mx, b);
+        yield return (Sides.Left | Sides.Bottom,  l,  b);
+        yield return (Sides.Left,                 l,  my);
+    }
+
+    private static Sides? HitHandle(Shape s, double x, double y)
+    {
+        foreach (var (sides, cx, cy) in HandlePositions(s))
+            if (Math.Abs(x - cx) <= HandleSize && Math.Abs(y - cy) <= HandleSize)
+                return sides;
+        return null;
+    }
+
+    private void RefreshHandles() =>
+        Handles = SelectedShape is null
+            ? []
+            : HandlePositions(SelectedShape)
+                .Select(h => new Handle(h.cx - HandleSize / 2, h.cy - HandleSize / 2))
+                .ToArray();
+
+    // CommunityToolkit сам генерирует этот partial-метод для свойства SelectedShape
+    partial void OnSelectedShapeChanged(Shape? value) => RefreshHandles();
 }

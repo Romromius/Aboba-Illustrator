@@ -23,6 +23,12 @@ public abstract partial class Shape : ObservableObject
     public abstract Shape Clone();
     public abstract string ToSvg();
 
+    // Задать новую рамку фигуры. Прямоугольник и эллипс просто меняют X/Y/W/H,
+    // а для линии и многоугольника напарник переопределит и пересчитает точки.
+    public virtual void SetBounds(double x, double y, double w, double h)
+    {
+        X = x; Y = y; Width = w; Height = h;
+    }
     public void Move(double dx, double dy)
     {
         X += dx;

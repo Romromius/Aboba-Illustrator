@@ -10,6 +10,10 @@
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectedCommand}" />
+        <KeyBinding Gesture="Back" Command="{Binding DeleteSelectedCommand}" />
+    </Window.KeyBindings>
 
     <DockPanel>
 
@@ -30,6 +34,8 @@
 
             <TextBlock Text="{Binding CurrentTool, StringFormat='Инструмент: {0}'}"
                        VerticalAlignment="Center" />
+            <Button Content="Удалить" 
+                    Command="{Binding DeleteSelectedCommand}" />
         </StackPanel>
 
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
@@ -76,6 +82,25 @@
                                    Stroke="DodgerBlue" StrokeThickness="1"
                                    StrokeDashArray="4,2" Fill="Transparent" />
                     </Canvas>
+                    <ItemsControl ItemsSource="{Binding Handles}" IsHitTestVisible="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                            <Style Selector="ContentPresenter" x:DataType="vm:Handle">
+                                <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Handle">
+                                <Rectangle Width="8" Height="8" Fill="White"
+                                           Stroke="DodgerBlue" StrokeThickness="1" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </Grid>
             </Border>
         </ScrollViewer>

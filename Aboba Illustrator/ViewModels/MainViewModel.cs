@@ -17,12 +17,39 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] private ToolType _currentTool = ToolType.Rectangle;
     [ObservableProperty] private string _fillColor = "#FFCC00";
     [ObservableProperty] private string _strokeColor = "#000000";
+    [ObservableProperty] private Shape? _selectedShape;
 
     private Shape? _drawing;
     private Point _start;
 
     [RelayCommand]
     private void SelectTool(ToolType tool) => CurrentTool = tool;
+    
+    public void OnPressed(double x, double y)
+    {
+        switch (CurrentTool)
+        {
+            case ToolType.Select:
+                SelectAt(x, y);
+                break;
+            case ToolType.Rectangle:
+                BeginDraw(x, y);
+                break;
+        }
+    }
+
+    private void SelectAt(double x, double y)
+    {
+        SelectedShape = null;
+        for (int i = Shapes.Count - 1; i >= 0; i--)   // сверху вниз
+        {
+            if (Shapes[i].HitTest(x, y))
+            {
+                SelectedShape = Shapes[i];
+                break;
+            }
+        }
+    }
 
     public void BeginDraw(double x, double y)
     {

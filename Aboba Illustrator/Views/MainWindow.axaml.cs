@@ -21,20 +21,7 @@ public partial class MainWindow : Window
         if (!e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed) return;
 
         var p = e.GetPosition(surface);
-        switch (vm.CurrentTool)
-        {
-            case ToolType.Select:
-                Console.WriteLine("Select");
-                
-                break;
-            case ToolType.Rectangle:
-                Console.WriteLine("Rectangle");
-                vm.BeginDraw(p.X, p.Y);
-                break;
-            default:
-                Console.WriteLine("Unknown");
-                break;
-        }
+        vm.OnPressed(p.X, p.Y);
         // vm.Shapes.CollectionChanged
         e.Pointer.Capture(surface); // чтобы не потерять мышь, если вышли за холст
     }

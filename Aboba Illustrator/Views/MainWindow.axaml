@@ -39,33 +39,44 @@
                     PointerPressed="Surface_PointerPressed"
                     PointerMoved="Surface_PointerMoved"
                     PointerReleased="Surface_PointerReleased">
+                <Grid>
+                    <ItemsControl ItemsSource="{Binding Shapes}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas Width="{Binding Document.Width}"
+                                        Height="{Binding Document.Height}"
+                                        Background="White" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
 
-                <ItemsControl ItemsSource="{Binding Shapes}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas Width="{Binding Document.Width}"
-                                    Height="{Binding Document.Height}"
-                                    Background="White" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                            <Style Selector="ContentPresenter" x:DataType="models:Shape">
+                                <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            </Style>
+                        </ItemsControl.Styles>
 
-                    <ItemsControl.Styles>
-                        <Style Selector="ContentPresenter" x:DataType="models:Shape">
-                            <Setter Property="Canvas.Left" Value="{Binding X}" />
-                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                        </Style>
-                    </ItemsControl.Styles>
-
-                    <ItemsControl.DataTemplates>
-                        <DataTemplate DataType="models:RectangleShape">
-                            <Rectangle Width="{Binding Width}" Height="{Binding Height}"
-                                       Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
-                                       Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
-                                       StrokeThickness="{Binding StrokeThickness}" />
-                        </DataTemplate>
-                        <!-- TODO: DataTemplate для Ellipse / Line / Polygon -->
-                    </ItemsControl.DataTemplates>
-                </ItemsControl>
+                        <ItemsControl.DataTemplates>
+                            <DataTemplate DataType="models:RectangleShape">
+                                <Rectangle Width="{Binding Width}" Height="{Binding Height}"
+                                           Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                           Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                           StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
+                            <!-- TODO: DataTemplate для Ellipse / Line / Polygon -->
+                        </ItemsControl.DataTemplates>
+                    </ItemsControl>
+                    <!-- Рамка выделения -->
+                    <Canvas IsHitTestVisible="False">
+                        <Rectangle IsVisible="{Binding SelectedShape, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   Canvas.Left="{Binding SelectedShape.X}"
+                                   Canvas.Top="{Binding SelectedShape.Y}"
+                                   Width="{Binding SelectedShape.Width}"
+                                   Height="{Binding SelectedShape.Height}"
+                                   Stroke="DodgerBlue" StrokeThickness="1"
+                                   StrokeDashArray="4,2" Fill="Transparent" />
+                    </Canvas>
+                </Grid>
             </Border>
         </ScrollViewer>
 

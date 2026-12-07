@@ -95,6 +95,7 @@ public partial class MainViewModel : ViewModelBase
 
     public void BeginDraw(double x, double y)
     {
+        SelectedShape = null;
         _drawing = CreateShape(CurrentTool);
         if (_drawing is null) return; // Select или инструмент ещё не реализован
 

@@ -18,7 +18,7 @@ public class EllipseShape : Shape
 
         double cx = X + Width / 2.0;
         double cy = Y + Height / 2.0;
-        double rx = Widht / 2.0;
+        double rx = Width / 2.0;
         double ry = Height / 2.0;
 
         double dx = (px - cx) / rx;

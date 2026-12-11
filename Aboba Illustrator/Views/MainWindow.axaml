@@ -25,6 +25,15 @@
             <Button Content="Прямоугольник"
                     Command="{Binding SelectToolCommand}"
                     CommandParameter="{x:Static models:ToolType.Rectangle}" />
+            <Button Content="Эллипс"
+                    Command="{Binding SelectToolCommand}"
+                    CommandParameter="{x:Static models:ToolType.Ellipse}" />
+            <Button Content="Линия"
+                    Command="{Binding SelectToolCommand}"
+                    CommandParameter="{x:Static models:ToolType.Line}" />
+            <Button Content="Многоугольник"
+                    Command="{Binding SelectToolCommand}"
+                    CommandParameter="{x:Static models:ToolType.Polygon}" />
             <!-- TODO: кнопки Эллипс / Линия / Многоугольник -->
 
             <TextBlock Text="Заливка:" VerticalAlignment="Center" />
@@ -69,7 +78,26 @@
                                            Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
                                            StrokeThickness="{Binding StrokeThickness}" />
                             </DataTemplate>
-                            <!-- TODO: DataTemplate для Ellipse / Line / Polygon -->
+                            
+                            <DataTemplate DataType="models:EllipseShape">
+                                <Ellipse Width="{Binding Width}" Height="{Binding Height}"
+                                         Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="models:LineShape">
+                                <Line StartPoint="{Binding StartPoint}" EndPoint="{Binding EndPoint}"
+                                      Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                      StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="models:PolygonShape">
+                                <Polygon Points="{Binding RenderPoints}"
+                                         Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
                         </ItemsControl.DataTemplates>
                     </ItemsControl>
                     <!-- Рамка выделения -->

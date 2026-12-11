@@ -1,24 +1,41 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json.Serialization;
+using Avalonia;
 
 
 namespace Aboba_Illustrator.Models
 {
     public class LineShape : Shape
     {
-        public override double X { get; set; }
-        public override double Y { get; set; }
-        public override double Width { get; set; }
-        public override double Height { get; set; }
 
 
-        public bool TopLeftToBottomRight { get; set; } = true;
+        private bool _topLeftToBottomRight = true;
+        public bool TopLeftToBottomRight
+        {
+            get => _topLeftToBottomRight;
+            set => SetProperty(ref _topLeftToBottomRight, value);
+        }
 
-        [JsonIgnore] public double X1 => TopLeftToBottomRight ? X : X + Width;
+        [JsonIgnore] public double X1 => X;
         [JsonIgnore] public double Y1 => TopLeftToBottomRight ? Y : Y + Height;
-        [JsonIgnore] public double X2 => TopLeftToBottomRight ? X + Width : X;
+        [JsonIgnore] public double X2 => X + Width;
         [JsonIgnore] public double Y2 => TopLeftToBottomRight ? Y + Height : Y;
+
+// для экрана: координаты относительно левого верхнего угла фигуры
+        [JsonIgnore] public Point StartPoint => new(0, (int)(TopLeftToBottomRight ? 0 : Height));
+        [JsonIgnore] public Point EndPoint => new((int)Width, (int)(TopLeftToBottomRight ? Height : 0));
+
+        protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.PropertyName is nameof(Width) or nameof(Height) or nameof(TopLeftToBottomRight))
+            {
+                base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(StartPoint)));
+                base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(EndPoint)));
+            }
+        }
 
         public override bool HitTest(double px, double py)
         {

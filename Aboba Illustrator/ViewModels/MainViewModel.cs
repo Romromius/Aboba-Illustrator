@@ -25,7 +25,15 @@ public partial class MainViewModel : ViewModelBase
     private Point _start;
 
     [RelayCommand]
-    private void SelectTool(ToolType tool) => CurrentTool = tool;
+    private void SelectTool(ToolType tool)
+    {
+        if (_drawing is PolygonShape)
+        {
+            Shapes.Remove(_drawing);
+            _drawing = null;
+        }
+        CurrentTool = tool;
+    }
     
     [RelayCommand]
     private void DeleteSelected()
@@ -74,8 +82,11 @@ public partial class MainViewModel : ViewModelBase
                 }
                 break;
 
-            case ToolType.Rectangle:
+            case ToolType.Rectangle or ToolType.Ellipse or ToolType.Line:
                 BeginDraw(x, y);
+                break;
+            case ToolType.Polygon:
+                AddPolygonPoint(x, y);
                 break;
         }
     }
@@ -110,21 +121,30 @@ public partial class MainViewModel : ViewModelBase
     public void UpdateDraw(double x, double y)
     {
         if (_drawing is null) return;
+        if (_drawing is PolygonShape polygon)
+        {
+            polygon.SetAbsolutePoints([.. _polygonPoints, new Point(x, y)]);
+            return;
+        }
 
         // Нормализуем, чтобы можно было тянуть в любую сторону
         _drawing.X = Math.Min(_start.X, x);
         _drawing.Y = Math.Min(_start.Y, y);
         _drawing.Width = Math.Abs(x - _start.X);
         _drawing.Height = Math.Abs(y - _start.Y);
+        if (_drawing is LineShape line)
+            line.TopLeftToBottomRight = (x - _start.X) * (y - _start.Y) >= 0;
     }
 
     public void EndDraw()
     {
-        if (_drawing is null) return;
+        if (_drawing is null or PolygonShape) return;
 
         // Простой клик без протягивания не создаёт фигуру
-        if (_drawing.Width < MinShapeSize || _drawing.Height < MinShapeSize)
-            Shapes.Remove(_drawing);
+        bool tooSmall = _drawing is LineShape
+            ? _drawing.Width < MinShapeSize && _drawing.Height < MinShapeSize
+            : _drawing.Width < MinShapeSize || _drawing.Height < MinShapeSize;
+        if (tooSmall) Shapes.Remove(_drawing);
 
         // TODO (feature/undo): здесь сохранять состояние в историю
         _drawing = null;
@@ -133,11 +153,35 @@ public partial class MainViewModel : ViewModelBase
     private static Shape? CreateShape(ToolType tool) => tool switch
     {
         ToolType.Rectangle => new RectangleShape(),
-        // TODO: ToolType.Ellipse => new EllipseShape(),
-        // TODO: ToolType.Line => new LineShape(),   (линии нужны две точки, не bounding box)
-        // TODO: ToolType.Polygon => new PolygonShape(), (рисуется кликами по вершинам)
+        ToolType.Ellipse => new EllipseShape(),
+        ToolType.Line => new LineShape(),
+        ToolType.Polygon => new PolygonShape(),
         _ => null
     };
+    private readonly List<Point> _polygonPoints = new();
+
+    private void AddPolygonPoint(double x, double y)
+    {
+        if (_drawing is not PolygonShape polygon)   // первый клик
+        {
+            BeginDraw(x, y);
+            _polygonPoints.Clear();
+            _polygonPoints.Add(new Point(x, y));
+            return;
+        }
+
+        var first = _polygonPoints[0];
+        if (_polygonPoints.Count >= 3 &&
+            Math.Abs(x - first.X) <= HandleSize && Math.Abs(y - first.Y) <= HandleSize)
+        {
+            polygon.SetAbsolutePoints(_polygonPoints);   // замыкаем
+            _drawing = null;
+            return;
+        }
+
+        _polygonPoints.Add(new Point(x, y));
+        polygon.SetAbsolutePoints(_polygonPoints);
+    }
         public void OnMoved(double x, double y)
     {
         switch (_dragMode)

@@ -6,6 +6,10 @@ namespace Aboba_Illustrator.Models;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(RectangleShape), "rectangle")]
+[JsonDerivedType(typeof(EllipseShape), "ellipse")]
+//[JsonDerivedType(typeof(LineShape), "line")]
+//[JsonDerivedType(typeof(PolygonShape), "polygon")]
+// TODO: зарегистрировать EllipseShape, LineShape, PolygonShape
 public abstract partial class Shape : ObservableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();

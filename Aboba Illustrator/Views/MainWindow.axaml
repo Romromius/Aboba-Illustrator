@@ -6,10 +6,45 @@
         x:Class="Aboba_Illustrator.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Aboba Illustrator">
+    
+    <Window.Styles>     
+        <Style Selector="Button.tool-button">
+            <Setter Property="Background" Value="#F3F4F6"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="11,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="Button.tool-button:pointerover">
+            <Setter Property="Background" Value="#E5E7EB"/>
+        </Style>
+
+        <Style Selector="Button.tool-button:pressed">
+            <Setter Property="Background" Value="#D1D5DB"/>
+        </Style>
+
+        <Style Selector="Button.delete-button">
+            <Setter Property="Background" Value="#FEF2F2"/>
+            <Setter Property="Foreground" Value="#DC2626"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="Button.delete-button:pointerover">
+            <Setter Property="Background" Value="#FEE2E2"/>
+        </Style>
+    </Window.Styles>
 
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
+
     <Window.KeyBindings>
         <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectedCommand}" />
         <KeyBinding Gesture="Back" Command="{Binding DeleteSelectedCommand}" />
@@ -18,35 +53,154 @@
     <DockPanel>
 
         <!-- TODO (дизайн): нормальная панель инструментов, палитра, иконки -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="6">
-            <Button Content="Выбор"
-                    Command="{Binding SelectToolCommand}"
-                    CommandParameter="{x:Static models:ToolType.Select}" />
-            <Button Content="Прямоугольник"
-                    Command="{Binding SelectToolCommand}"
-                    CommandParameter="{x:Static models:ToolType.Rectangle}" />
-            <Button Content="Эллипс"
-                    Command="{Binding SelectToolCommand}"
-                    CommandParameter="{x:Static models:ToolType.Ellipse}" />
-            <Button Content="Линия"
-                    Command="{Binding SelectToolCommand}"
-                    CommandParameter="{x:Static models:ToolType.Line}" />
-            <Button Content="Многоугольник"
-                    Command="{Binding SelectToolCommand}"
-                    CommandParameter="{x:Static models:ToolType.Polygon}" />
-            <!-- TODO: кнопки Эллипс / Линия / Многоугольник -->
+            
+        <Border DockPanel.Dock="Top"
+                Background="#FFFFFF"
+                BorderBrush="#E5E7EB"
+                BorderThickness="0,0,0,1"
+                Padding="12,10">
 
-            <TextBlock Text="Заливка:" VerticalAlignment="Center" />
-            <TextBox Width="90" Text="{Binding FillColor}" />
-            <TextBlock Text="Обводка:" VerticalAlignment="Center" />
-            <TextBox Width="90" Text="{Binding StrokeColor}" />
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12"
+                        VerticalAlignment="Center">
 
-            <TextBlock Text="{Binding CurrentTool, StringFormat='Инструмент: {0}'}"
-                       VerticalAlignment="Center" />
-            <Button Content="Удалить" 
-                    Command="{Binding DeleteSelectedCommand}" />
-        </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="5">
 
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Select}"
+                            ToolTip.Tip="Выделение">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="↖" FontSize="19"/>
+                            <TextBlock Text="Выбор" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Rectangle}"
+                            ToolTip.Tip="Прямоугольник">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="□" FontSize="19"/>
+                            <TextBlock Text="Прямоугольник" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Ellipse}"
+                            ToolTip.Tip="Эллипс">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="○" FontSize="19"/>
+                            <TextBlock Text="Эллипс" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Line}"
+                            ToolTip.Tip="Линия">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="／" FontSize="19"/>
+                            <TextBlock Text="Линия" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Polygon}"
+                            ToolTip.Tip="Многоугольник">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="⬡" FontSize="19"/>
+                            <TextBlock Text="Многоугольник" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                </StackPanel>
+
+                <Border Width="1" Height="30"
+                        Background="#E5E7EB"/>
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="10"
+                            VerticalAlignment="Center">
+
+                    <!-- Заливка -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Заливка"
+                                   FontSize="11"
+                                   Foreground="#6B7280"/>
+                            
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Width="20" Height="20"
+                                    CornerRadius="5"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    Background="{Binding FillColor,
+                                        Converter={x:Static conv:BrushConverters.StringToBrush}}"/>
+
+                            <TextBox Width="85"
+                                     Height="30"
+                                     VerticalContentAlignment="Center"
+                                     FontSize="12"
+                                     Text="{Binding FillColor, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Обводка -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Обводка"
+                                   FontSize="11"
+                                   Foreground="#6B7280"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Width="20" Height="20"
+                                    CornerRadius="5"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    Background="{Binding StrokeColor,
+                                        Converter={x:Static conv:BrushConverters.StringToBrush}}"/>
+
+                            <TextBox Width="85"
+                                     Height="30"
+                                     VerticalContentAlignment="Center"
+                                     FontSize="12"
+                                     Text="{Binding StrokeColor, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+               </StackPanel>
+    
+                <!-- Разделитель -->
+                <Border Width="1" Height="30"
+                        Background="#E5E7EB"/>
+                    
+                <!-- Текущий инструмент -->
+                <StackPanel Spacing="3"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="АКТИВНЫЙ ИНСТРУМЕНТ"
+                               FontSize="9"
+                               Foreground="#9CA3AF"/>
+                    <TextBlock Text="{Binding CurrentTool}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#374151"/>
+                </StackPanel>
+
+                <!-- Удаление -->
+                <Button Classes="delete-button"
+                        Command="{Binding DeleteSelectedCommand}"
+                        ToolTip.Tip="Удалить выделенную фигуру">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="✕" FontSize="15"/>
+                        <TextBlock Text="Удалить" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+            </StackPanel>
+        </Border>
+
+    
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <Border x:Name="DrawingSurface"
                     Background="Transparent"

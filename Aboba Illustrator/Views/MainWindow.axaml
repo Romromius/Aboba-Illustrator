@@ -6,41 +6,286 @@
         x:Class="Aboba_Illustrator.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Aboba Illustrator">
+    
+    <Window.Styles>     
+        <Style Selector="Button.tool-button">
+            <Setter Property="Background" Value="#F3F4F6"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="11,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="Button.tool-button:pointerover">
+            <Setter Property="Background" Value="#E5E7EB"/>
+        </Style>
+
+        <Style Selector="Button.tool-button:pressed">
+            <Setter Property="Background" Value="#D1D5DB"/>
+        </Style>
+
+        <Style Selector="Button.delete-button">
+            <Setter Property="Background" Value="#FEF2F2"/>
+            <Setter Property="Foreground" Value="#DC2626"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="Button.delete-button:pointerover">
+            <Setter Property="Background" Value="#FEE2E2"/>
+        </Style>
+    </Window.Styles>
 
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <!-- TODO (дизайн): панель инструментов, палитра, свойства -->
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <ItemsControl ItemsSource="{Binding Shapes}">
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectedCommand}" />
+        <KeyBinding Gesture="Back" Command="{Binding DeleteSelectedCommand}" />
+    </Window.KeyBindings>
 
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas Width="{Binding Document.Width}"
-                            Height="{Binding Document.Height}"
-                            Background="White" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
+    <DockPanel>
 
-            <ItemsControl.Styles>
-                <Style Selector="ContentPresenter" x:DataType="models:Shape">
-                    <Setter Property="Canvas.Left" Value="{Binding X}" />
-                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
-                </Style>
-            </ItemsControl.Styles>
+        <!-- TODO (дизайн): нормальная панель инструментов, палитра, иконки -->
+            
+        <Border DockPanel.Dock="Top"
+                Background="#FFFFFF"
+                BorderBrush="#E5E7EB"
+                BorderThickness="0,0,0,1"
+                Padding="12,10">
 
-            <ItemsControl.DataTemplates>
-                <DataTemplate DataType="models:RectangleShape">
-                    <Rectangle Width="{Binding Width}" Height="{Binding Height}"
-                               Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
-                               Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
-                               StrokeThickness="{Binding StrokeThickness}" />
-                </DataTemplate>
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12"
+                        VerticalAlignment="Center">
 
-                <!-- TODO: DataTemplate для EllipseShape (Ellipse), LineShape (Line), PolygonShape (Polygon) -->
-            </ItemsControl.DataTemplates>
+                <StackPanel Orientation="Horizontal" Spacing="5">
 
-        </ItemsControl>
-    </ScrollViewer>
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Select}"
+                            ToolTip.Tip="Выделение">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="↖" FontSize="19"/>
+                            <TextBlock Text="Выбор" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Rectangle}"
+                            ToolTip.Tip="Прямоугольник">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="□" FontSize="19"/>
+                            <TextBlock Text="Прямоугольник" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Ellipse}"
+                            ToolTip.Tip="Эллипс">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="○" FontSize="19"/>
+                            <TextBlock Text="Эллипс" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Line}"
+                            ToolTip.Tip="Линия">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="／" FontSize="19"/>
+                            <TextBlock Text="Линия" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="tool-button"
+                            Command="{Binding SelectToolCommand}"
+                            CommandParameter="{x:Static models:ToolType.Polygon}"
+                            ToolTip.Tip="Многоугольник">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="⬡" FontSize="19"/>
+                            <TextBlock Text="Многоугольник" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                </StackPanel>
+
+                <Border Width="1" Height="30"
+                        Background="#E5E7EB"/>
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="10"
+                            VerticalAlignment="Center">
+
+                    <!-- Заливка -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Заливка"
+                                   FontSize="11"
+                                   Foreground="#6B7280"/>
+                            
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Width="20" Height="20"
+                                    CornerRadius="5"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    Background="{Binding FillColor,
+                                        Converter={x:Static conv:BrushConverters.StringToBrush}}"/>
+
+                            <TextBox Width="85"
+                                     Height="30"
+                                     VerticalContentAlignment="Center"
+                                     FontSize="12"
+                                     Text="{Binding FillColor, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Обводка -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Обводка"
+                                   FontSize="11"
+                                   Foreground="#6B7280"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Border Width="20" Height="20"
+                                    CornerRadius="5"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    Background="{Binding StrokeColor,
+                                        Converter={x:Static conv:BrushConverters.StringToBrush}}"/>
+
+                            <TextBox Width="85"
+                                     Height="30"
+                                     VerticalContentAlignment="Center"
+                                     FontSize="12"
+                                     Text="{Binding StrokeColor, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+               </StackPanel>
+    
+                <!-- Разделитель -->
+                <Border Width="1" Height="30"
+                        Background="#E5E7EB"/>
+                    
+                <!-- Текущий инструмент -->
+                <StackPanel Spacing="3"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="АКТИВНЫЙ ИНСТРУМЕНТ"
+                               FontSize="9"
+                               Foreground="#9CA3AF"/>
+                    <TextBlock Text="{Binding CurrentTool}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#374151"/>
+                </StackPanel>
+
+                <!-- Удаление -->
+                <Button Classes="delete-button"
+                        Command="{Binding DeleteSelectedCommand}"
+                        ToolTip.Tip="Удалить выделенную фигуру">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="✕" FontSize="15"/>
+                        <TextBlock Text="Удалить" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+            </StackPanel>
+        </Border>
+
+    
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <Border x:Name="DrawingSurface"
+                    Background="Transparent"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    PointerPressed="Surface_PointerPressed"
+                    PointerMoved="Surface_PointerMoved"
+                    PointerReleased="Surface_PointerReleased">
+                <Grid>
+                    <ItemsControl ItemsSource="{Binding Shapes}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas Width="{Binding Document.Width}"
+                                        Height="{Binding Document.Height}"
+                                        Background="White" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.Styles>
+                            <Style Selector="ContentPresenter" x:DataType="models:Shape">
+                                <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            </Style>
+                        </ItemsControl.Styles>
+
+                        <ItemsControl.DataTemplates>
+                            <DataTemplate DataType="models:RectangleShape">
+                                <Rectangle Width="{Binding Width}" Height="{Binding Height}"
+                                           Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                           Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                           StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
+                            
+                            <DataTemplate DataType="models:EllipseShape">
+                                <Ellipse Width="{Binding Width}" Height="{Binding Height}"
+                                         Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="models:LineShape">
+                                <Line StartPoint="{Binding StartPoint}" EndPoint="{Binding EndPoint}"
+                                      Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                      StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="models:PolygonShape">
+                                <Polygon Points="{Binding RenderPoints}"
+                                         Fill="{Binding Fill, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         Stroke="{Binding Stroke, Converter={x:Static conv:BrushConverters.StringToBrush}}"
+                                         StrokeThickness="{Binding StrokeThickness}" />
+                            </DataTemplate>
+                        </ItemsControl.DataTemplates>
+                    </ItemsControl>
+                    <!-- Рамка выделения -->
+                    <Canvas IsHitTestVisible="False">
+                        <Rectangle IsVisible="{Binding SelectedShape, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   Canvas.Left="{Binding SelectedShape.X}"
+                                   Canvas.Top="{Binding SelectedShape.Y}"
+                                   Width="{Binding SelectedShape.Width}"
+                                   Height="{Binding SelectedShape.Height}"
+                                   Stroke="DodgerBlue" StrokeThickness="1"
+                                   StrokeDashArray="4,2" Fill="Transparent" />
+                    </Canvas>
+                    <ItemsControl ItemsSource="{Binding Handles}" IsHitTestVisible="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                            <Style Selector="ContentPresenter" x:DataType="vm:Handle">
+                                <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:Handle">
+                                <Rectangle Width="8" Height="8" Fill="White"
+                                           Stroke="DodgerBlue" StrokeThickness="1" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+        </ScrollViewer>
+
+    </DockPanel>
 </Window>
